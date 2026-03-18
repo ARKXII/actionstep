@@ -1,0 +1,74 @@
+{
+  "manifest_version": 3,
+  "name": "LegalStream Actionstep Helper",
+  "short_name": "AS Helper",
+  "version": "0.0.1",
+  "version_name": "LegalStream Technology",
+  "description": "Update ActionStep UI with Quality of Life improvements.",
+  "author": "Ian Smith",
+  "homepage_url": "https://www.legalstream.com.au/",
+  "icons": {
+    "16": "images/legalstream.png",
+    "32": "images/legalstream.png",
+    "48": "images/legalstream.png",
+    "128": "images/legalstream.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://*.actionstepstaging.com/*",
+    "https://*.actionstep.com/*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "css/toast.css"
+      ],
+      "matches": [
+        "https://*.actionstepstaging.com/*",
+        "https://*.actionstep.com/*"
+      ]
+    }
+  ],
+  "action": {
+    "default_title": "LegalStream Technology Actionstep Helper",
+    "default_popup": "html/popup.html",
+    "default_icon": {
+      "16": "images/legalstream.png",
+      "32": "images/legalstream.png",
+      "48": "images/legalstream.png",
+      "128": "images/legalstream.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.actionstepstaging.com/*",
+        "https://*.actionstep.com/*"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true,
+      "js": [
+        "extensionscripts/toast.js",
+        "contentscripts/qolheaderColor.js",
+        "contentscripts/qollistviews.js",
+        "contentscripts/qolfeeoverrides.js",
+        "contentscripts/qolmergefields.js",
+        "contentscripts/qolintegrationmessages.js",
+        "contentscripts/qolworkflowExtract.js",
+        "contentscripts/pexalineitems.js",
+        "contentscripts/INIT.js",
+        "contentscripts/MAIN.js"
+      ],
+      "css": [
+        "css/toast.css"
+      ]
+    }
+  ],
+  "background": {
+    "service_worker": "extensionscripts/background.js",
+    "type": "module"
+  },
+  "minimum_chrome_version": "104"
+}
