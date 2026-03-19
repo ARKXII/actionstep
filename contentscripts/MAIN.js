@@ -192,11 +192,8 @@ chrome.storage.sync.get({ QoL_Features: [] }, async function (resultObj) {
   log(`QoL MAIN - Extension enabled`);
   log(`QoL MAIN - Environment: ${environment}`);
 
-  // ✅ FIX: get environment color FIRST
-  const envColor = await environmentHeaderColor?.(currentURL, environment);
-
-  // keep global for legacy usage
-  environmentcolor = envColor;
+  // FIX: get environment color FIRST
+  environmentcolor = await environmentHeaderColor?.(currentURL, environment);
 
   // --- Run features ---
   result = clientfees?.(currentURL, environment);
@@ -212,7 +209,7 @@ chrome.storage.sync.get({ QoL_Features: [] }, async function (resultObj) {
   if (result) log(result);
 
   // ✅ PASS COLOR HERE
-  result = extractTreeToJSON?.(currentURL, environment, envColor);
+  result = extractTreeToJSON?.(currentURL, environment, environmentcolor);
   if (result) log(result);
 
   result = pexalineitemsdeeplink?.(currentURL, environment);

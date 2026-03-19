@@ -23,8 +23,8 @@ async function environmentHeaderColor(currentURL, environment) {
 
   try {
     // Get colors from storage (with defaults)
-    const colors = await chrome.storage.sync.get({
-      QoL_EnvironmentColour_Staging: "#1a6684",
+    const colors = await chrome.storage.sync.get({ 
+      QoL_EnvironmentColour_Staging: "#1a6684", 
       QoL_EnvironmentColour_Production: "#c90000"
     });
 
@@ -46,7 +46,7 @@ async function environmentHeaderColor(currentURL, environment) {
       header.style.cssText += `background-color: ${environmentcolor} !important;`;
     }
 
-    // ✅ Return it so MAIN.js can pass it to other scripts
+    // Return it so MAIN.js can pass it to other scripts
     return environmentcolor;
 
   } catch (err) {
