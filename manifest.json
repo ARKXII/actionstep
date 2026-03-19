@@ -58,8 +58,7 @@
         "contentscripts/qolintegrationmessages.js",
         "contentscripts/qolworkflowExtract.js",
         "contentscripts/pexalineitems.js",
-        "src/content/bootstrap/init.js",
-        "src/content/bootstrap/main.js"
+        "contentscripts/main.js"
       ],
       "css": [
         "css/toast.css"
