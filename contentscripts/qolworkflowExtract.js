@@ -13,7 +13,10 @@
 ///   Extracts the workflow tree structure from the workflow editor and presents it in a readable JSON format, with an option to copy to clipboard.
 ///--------------------------------------------------------------------------------------------------------------------------------------------------///
 
-function extractTreeToJSON(currentURL, environment) {
+function extractTreeToJSON(currentURL, environment, environmentcolor) {
+
+  // ✅ fallback safety (in case something ever passes null)
+  const envColor = environmentcolor || "#666";
 
   // check this is the right page and get matter name and matter id - 
   // https://ap-southeast-2.actionstepstaging.com/mym/asfw/workflowadmin/step-tree/index?action_type_id=XX
@@ -100,7 +103,7 @@ function extractTreeToJSON(currentURL, environment) {
         <strong style="font-size: 14px;">Workflow Structure</strong>
         <div>
           <span id="json-format-indicator" style="font-size: 12px; color: ${darkgreyColor}; margin-right: 8px;">Format: JSON</span>
-          <button id="copy-json-btn" style="padding: 4px 10px; background: ${environmentcolor}; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 13px;">
+          <button id="copy-json-btn" style="padding: 4px 10px; background: ${envColor}; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 13px;">
             Copy JSON
           </button>
         </div>
@@ -127,7 +130,7 @@ function extractTreeToJSON(currentURL, environment) {
 
                 setTimeout(() => {
                   this.textContent = originalText;
-                  this.style.background = environmentcolor;
+                  this.style.background = envColor;
                 }, 1500);
 
                 ExtensionUtils.showToast("JSON copied to clipboard!");

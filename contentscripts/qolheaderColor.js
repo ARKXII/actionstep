@@ -14,23 +14,43 @@
 ///  
 ///---------------------------------------------------------------------------------------------------------------------------------------------------///
 
-function environmentHeaderColor(currentURL, environment) {
-  // change header color to environment
+async function environmentHeaderColor(currentURL, environment) {
   const header = document.getElementById("global-navigation");
 
   if (!header) {
-    return false;
+    return null;
   }
-  // get the  colours for staging and production from storage (or use defaults if not set)
-  chrome.storage.sync.get({ QoL_EnvironmentColour_Staging: stagingColor, QoL_EnvironmentColour_Production: productionColor }).then((colors) => {
-    stagingColor = colors.QoL_EnvironmentColour_Staging || stagingColor;
-    productionColor = colors.QoL_EnvironmentColour_Production || productionColor;
 
-    environmentcolor = environment === "STAGING" ? stagingColor : environment === "PRODUCTION" ? productionColor : null;
+  try {
+    // Get colors from storage (with defaults)
+    const colors = await chrome.storage.sync.get({
+      QoL_EnvironmentColour_Staging: "#1a6684",
+      QoL_EnvironmentColour_Production: "#c90000"
+    });
 
-    // Update header color based on current environment and new color values
+    const stagingColor =
+      colors.QoL_EnvironmentColour_Staging || "#1a6684";
+    const productionColor =
+      colors.QoL_EnvironmentColour_Production || "#c90000";
 
-    header.style.cssText += `background-color: ${environmentcolor} !important;`;
-return environmentcolor;
-  });
+    // Determine environment color
+    const environmentcolor =
+      environment === "STAGING"
+        ? stagingColor
+        : environment === "PRODUCTION"
+        ? productionColor
+        : null;
+
+    // Apply header color
+    if (environmentcolor) {
+      header.style.cssText += `background-color: ${environmentcolor} !important;`;
+    }
+
+    // ✅ Return it so MAIN.js can pass it to other scripts
+    return environmentcolor;
+
+  } catch (err) {
+    console.error("QoL Header Color - Failed to load colors:", err);
+    return null;
+  }
 }

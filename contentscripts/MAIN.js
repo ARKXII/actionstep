@@ -178,7 +178,7 @@ function navButtons() {
 
 /// ---------------- MAIN EXECUTION ---------------- ///
 
-chrome.storage.sync.get({ QoL_Features: [] }, function (resultObj) {
+chrome.storage.sync.get({ QoL_Features: [] }, async function (resultObj) {
 
   const features = resultObj.QoL_Features;
 
@@ -192,10 +192,13 @@ chrome.storage.sync.get({ QoL_Features: [] }, function (resultObj) {
   log(`QoL MAIN - Extension enabled`);
   log(`QoL MAIN - Environment: ${environment}`);
 
-  // --- Run features ---
-  result = environmentHeaderColor?.(currentURL, environment);
-  if (result) log(result);
+  // ✅ FIX: get environment color FIRST
+  const envColor = await environmentHeaderColor?.(currentURL, environment);
 
+  // keep global for legacy usage
+  environmentcolor = envColor;
+
+  // --- Run features ---
   result = clientfees?.(currentURL, environment);
   if (result) log(result);
 
@@ -208,7 +211,8 @@ chrome.storage.sync.get({ QoL_Features: [] }, function (resultObj) {
   result = qolintegrationmessages?.(currentURL, environment);
   if (result) log(result);
 
-  result = extractTreeToJSON?.(currentURL, environment);
+  // ✅ PASS COLOR HERE
+  result = extractTreeToJSON?.(currentURL, environment, envColor);
   if (result) log(result);
 
   result = pexalineitemsdeeplink?.(currentURL, environment);
