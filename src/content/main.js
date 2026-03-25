@@ -68,114 +68,6 @@ function isFeatureEnabledSync(featuresArray, featureName) {
   return feature ? feature.enabled : false;
 }
 
-async function getThemeColors() {
-  const { QoL_EnvironmentColour_Staging, QoL_EnvironmentColour_Production } =
-    await chrome.storage.sync.get({
-      QoL_EnvironmentColour_Staging: "#1a6684",
-      QoL_EnvironmentColour_Production: "#c90000"
-    });
-
-  return {
-    stagingColor: QoL_EnvironmentColour_Staging,
-    productionColor: QoL_EnvironmentColour_Production
-  };
-}
-
-
-/// ---------------- PAGE HELPERS ---------------- ///
-
-function isListview(currentURL) {
-  const URLcontains = "list/edit/user_list_id/";
-  if (currentURL.includes(URLcontains)) {
-    const lastIndex = currentURL.lastIndexOf("/");
-    return currentURL.slice(lastIndex + 1);
-  }
-  return false;
-}
-
-function isWorkflowPAge() {
-  const URLcontains = "workflowadmin/step-tree/index?action_type_id=";
-  if (currentURL.includes(URLcontains)) {
-    const urlParams = new URLSearchParams(window.location.search);
-    return urlParams.get("action_type_id");
-  }
-  return false;
-}
-
-
-/// ---------------- NAV BUTTONS ---------------- ///
-
-function adminNavButtons(currentURL) {
-
-  const isAdminPage =
-    currentURL.includes("/setup/express-admin/index") ||
-    currentURL.includes("/settings/general/system-preferences") ||
-    currentURL.includes("/settings/workflow/overview") ||
-    currentURL.includes("/workflowadmin/");
-
-  if (isAdminPage) {
-    navButtons();
-  }
-}
-
-function navButtons() {
-
-  log("QoL MAIN - Adding navigation buttons...");
-
-  const navElement = document.getElementById("global-navigation");
-  if (navElement) {
-    const currentBgColor = window.getComputedStyle(navElement).backgroundColor;
-    environmentcolor = currentBgColor;
-  }
-
-  const existingTop = document.getElementById('qol-nav-top-btn');
-  if (existingTop) existingTop.remove();
-
-  const existingBottom = document.getElementById('qol-nav-bottom-btn');
-  if (existingBottom) existingBottom.remove();
-
-  // TOP BUTTON
-  const btnTop = document.createElement("button");
-  btnTop.id = "qol-nav-top-btn";
-  btnTop.textContent = "↑ Top";
-  btnTop.style.cssText = `
-    position: fixed;
-    bottom: 35px;
-    right: 20px;
-    padding: 10px 15px;
-    background-color: ${environmentcolor};
-    color: ${whiteColor};
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    z-index: 1000;
-  `;
-  btnTop.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
-  document.body.appendChild(btnTop);
-
-  // BOTTOM BUTTON
-  const btnBottom = document.createElement("button");
-  btnBottom.id = "qol-nav-bottom-btn";
-  btnBottom.textContent = "↓ Bottom";
-  btnBottom.style.cssText = `
-    position: fixed;
-    bottom: 35px;
-    right: 100px;
-    padding: 10px 15px;
-    background-color: ${environmentcolor};
-    color: ${whiteColor};
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    z-index: 1000;
-  `;
-  btnBottom.onclick = () =>
-    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-
-  document.body.appendChild(btnBottom);
-}
-
-
 /// ---------------- MAIN EXECUTION ---------------- ///
 
 chrome.storage.sync.get({ QoL_Features: [] }, async function (resultObj) {
@@ -197,23 +89,23 @@ chrome.storage.sync.get({ QoL_Features: [] }, async function (resultObj) {
   // FIX: get environment color FIRST
   environmentcolor = await environmentHeaderColor?.(currentURL, environment);
 
-  result = clientfees(currentURL, environment);
-  if (result) log(result);
+  // result = clientfees(currentURL, environment);
+  // if (result) log(result);
 
-  result = qolintegrationmessages(currentURL, environment);
-  if (result) log(result);
+  // result = qolintegrationmessages(currentURL, environment);
+  // if (result) log(result);
       
-  result = qollistviews?.(currentURL, environment);
-  if (result) log(result);
+  // result = qollistviews?.(currentURL, environment);
+  // if (result) log(result);
 
-  result = qolmergefields(currentURL, environment);
-  if (result) log(result);
+  // result = qolmergefields(currentURL, environment);
+  // if (result) log(result);
 
-  result = pexalineitemsdeeplink(currentURL, environment);
-  if (result) log(result);
+  // result = pexalineitemsdeeplink(currentURL, environment);
+  // if (result) log(result);
 
-  result = extractTreeToJSON?.(currentURL, environment, environmentcolor);
-  if (result) log(result);
+  // result = extractTreeToJSON?.(currentURL, environment, environmentcolor);
+  // if (result) log(result);
 
   result = adminNavButtons(currentURL, environment);
   if (result) log(result);

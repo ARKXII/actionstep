@@ -94,7 +94,10 @@ function generateFeatureToggles() {
         // check if we need a <hr> before the current feature(set).
         // we want to separate out the features into sections based on the featureSet property, so we check if the previous feature had a different featureSet and if so we add a separator.
         if (qolFeatures.indexOf(feature) > 0 && qolFeatures[qolFeatures.indexOf(feature) - 1].featureSet !== feature.featureSet) {
-            const hr = document.createElement("hr");
+            const label = document.createElement("div");
+            label.className = "section-title";
+            label.textContent = feature.featureSet;
+            container.appendChild(label);
             container.appendChild(hr);
         }
         toggleDiv.innerHTML = `
@@ -189,4 +192,15 @@ async function toggleFeature(featureName, forcedValue = null) {
 
     // 4. Save the modified array back to sync storage
     await chrome.storage.sync.set({ QoL_Features: list });
+
+    // 🔥 Show toast in active tab
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+    if (!tabs[0]?.id) return;
+
+    // chrome.tabs.sendMessage(tabs[0].id, {
+    //     type: "SHOW_TOAST",
+    //     message: `${featureName} ${list[index]?.enabled ? "enabled" : "disabled"}`,
+    //     toastType: list[index]?.enabled ? "success" : "info"
+    // });
+    });
 }

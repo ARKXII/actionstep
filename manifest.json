@@ -20,17 +20,6 @@
     "https://*.actionstepstaging.com/*",
     "https://*.actionstep.com/*"
   ],
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "src/components/toast/toast.css"
-      ],
-      "matches": [
-        "https://*.actionstepstaging.com/*",
-        "https://*.actionstep.com/*"
-      ]
-    }
-  ],
   "action": {
     "default_title": "LegalStream Technology Actionstep Helper",
     "default_popup": "src/popup/popup.html",
@@ -50,18 +39,9 @@
       "run_at": "document_idle",
       "all_frames": true,
       "js": [
-        "src/components/toast/toast.js",
+        "src/content/features/adminNavButtons.js",
         "src/content/features/headerColor.js",
-        "src/content/features/feeOverrideExporter.js",
-        "src/content/features/integrationMessageEnhancer.js",
-        "src/content/features/listViewEnhancer.js",
-        "src/content/features/mergeFieldEditorEnhancer.js",
-        "src/content/features/pexaDeeplink.js",
-        "src/content/features/workflowExtractor.js",
         "src/content/main.js"
-      ],
-      "css": [
-        "src/components/toast/toast.css"
       ]
     }
   ],

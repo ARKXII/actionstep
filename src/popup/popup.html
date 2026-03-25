@@ -1,37 +1,46 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <link rel="stylesheet" href="../styles/content.css">
+  <link rel="stylesheet" href="./popup.css">
 </head>
 
-<!-- 
-Ian Smith - January 2026 - Browser extension popup for setting configurations
--->
-
 <body>
+  <div class="app">
+
+    <!-- Header -->
     <div class="header">
-        <span id="name"></span>
+      <span id="name"></span>
     </div>
-    <div class="version-info">Version: <span id="version-display"></span></div>
-        <div class="version-info"><span id="description-display"></span></div>
-    <br>
-    <!--  container for dynamically created checkboxes -->
-    <div id="features-container"></div>
-    
 
-    <div id="colorpickers">
-    <table align="left">
-        <thead>
-            <tr>
-                <td> Production:</td>
-                <td> <input type="color" id="PRODcolor" class="color-display"></td>
-                <td> Staging:</td>
-                <td> <input type="color" id="STAGINGcolor" class="color-display"></td>
-            </tr>
-    </table>
-</div>
-    <script src="../popup/popup.js"></script>
+    <!-- Meta -->
+    <div class="meta">
+      <div class="version-info">Version: <span id="version-display"></span></div>
+      <div class="version-info" id="description-display"></div>
+    </div>
 
+    <!-- Features -->
+    <div class="section">
+      <div class="section-title">Features</div>
+      <div id="features-container"></div>
+    </div>
+
+    <!-- Colors -->
+    <div class="section">
+      <div class="section-title">Environment Colors</div>
+
+      <div class="color-row">
+        <span>Production</span>
+        <input type="color" id="PRODcolor" class="color-display">
+      </div>
+
+      <div class="color-row">
+        <span>Staging</span>
+        <input type="color" id="STAGINGcolor" class="color-display">
+      </div>
+    </div>
+
+  </div>
+
+  <script src="../popup/popup.js"></script>
 </body>
 </html>
