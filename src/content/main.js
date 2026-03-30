@@ -4,11 +4,11 @@
 /// PURPOSE:  runs on each page load, checks if extension and feature is enabled, then runs the relevant code for each feature.
 /// AUTHOR:   Ian
 ///---------------------------------------------------------------------------------------------------------------------------------------------------///
-/// CHANGES: 
-///   Version      Date           Author          Comments            
+/// CHANGES:
+///   Version      Date           Author          Comments
 ///   0.0.0       Mar 2026        Ian             Created based on proof of concept
 ///   0.0.1       Mar 2026        Anna            Merged init and main js
-///   
+///
 ///---------------------------------------------------------------------------------------------------------------------------------------------------///
 /// To add a new features:
 ///
@@ -43,9 +43,8 @@ const featuresToCheck = [
   "QoL_getIDs",
   "QoL_IntegrationMessages",
   "QoL_workflowExtract",
-  "QoL_PexaLink"
+  "QoL_PexaLink",
 ];
-
 
 /// ---------------- HELPERS ---------------- ///
 
@@ -64,17 +63,49 @@ function checkEnvironment(currentURL) {
 }
 
 function isFeatureEnabledSync(featuresArray, featureName) {
-  const feature = featuresArray.find(ff => ff.qolname === featureName);
+  const feature = featuresArray.find((ff) => ff.qolname === featureName);
   return feature ? feature.enabled : false;
+}
+
+async function getThemeColors() {
+  const { QoL_EnvironmentColour_Staging, QoL_EnvironmentColour_Production } =
+    await chrome.storage.sync.get({
+      QoL_EnvironmentColour_Staging: "#1a6684",
+      QoL_EnvironmentColour_Production: "#c90000",
+    });
+
+  return {
+    stagingColor: QoL_EnvironmentColour_Staging,
+    productionColor: QoL_EnvironmentColour_Production,
+  };
+}
+
+/// ---------------- PAGE HELPERS ---------------- ///
+
+function isListview(currentURL) {
+  const URLcontains = "list/edit/user_list_id/";
+  if (currentURL.includes(URLcontains)) {
+    const lastIndex = currentURL.lastIndexOf("/");
+    return currentURL.slice(lastIndex + 1);
+  }
+  return false;
+}
+
+function isWorkflowPAge() {
+  const URLcontains = "workflowadmin/step-tree/index?action_type_id=";
+  if (currentURL.includes(URLcontains)) {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get("action_type_id");
+  }
+  return false;
 }
 
 /// ---------------- MAIN EXECUTION ---------------- ///
 
 chrome.storage.sync.get({ QoL_Features: [] }, async function (resultObj) {
-
   const features = resultObj.QoL_Features;
 
-  const Extension = isFeatureEnabledSync(features, 'EXTENSIONENABLED');
+  const Extension = isFeatureEnabledSync(features, "EXTENSIONENABLED");
 
   if (!Extension) {
     log(`QoL Admin MAIN - Extension is disabled`);
@@ -85,29 +116,26 @@ chrome.storage.sync.get({ QoL_Features: [] }, async function (resultObj) {
   log(`QoL MAIN - Environment: ${environment}`);
 
   // --- Run features ---
+  environmentcolor = await initEnvironmentHeaderColor?.(environment); // FIX: get environment color FIRST
 
-  // FIX: get environment color FIRST
-  environmentcolor = await environmentHeaderColor?.(currentURL, environment);
-
-  // result = clientfees(currentURL, environment);
-  // if (result) log(result);
-
-  // result = qolintegrationmessages(currentURL, environment);
-  // if (result) log(result);
-      
-  // result = qollistviews?.(currentURL, environment);
-  // if (result) log(result);
-
-  // result = qolmergefields(currentURL, environment);
-  // if (result) log(result);
-
-  // result = pexalineitemsdeeplink(currentURL, environment);
-  // if (result) log(result);
-
-  // result = extractTreeToJSON?.(currentURL, environment, environmentcolor);
-  // if (result) log(result);
-
-  result = adminNavButtons(currentURL, environment);
+  result = initAdminNavButtons(currentURL, environment);
   if (result) log(result);
 
+  result = initClientFeeExporter?.(environment);
+  if (result) log(result);
+
+  result = initListViewEnhancements?.(currentURL, environment);
+  if (result) log(result);
+
+  result = initMergeFieldEditorEnhancer?.(currentURL, environment);
+  if (result) log(result);
+
+  result = initIntegrationMessageEnhancer?.();
+  if (result) log(result);
+
+  result = initWorkflowExtractor?.(environmentcolor);
+  if (result) log(result);
+
+  result = initPexaLineItemsDeeplink?.(currentURL, environment);
+  if (result) log(result);
 });

@@ -1,56 +1,68 @@
 "use strict";
-///---------------------------------------------------------------------------------------------------------------------------------------------------///
-/// TITLE:    QoL Admin Scripts - headercolour
-/// PURPOSE:  Clearly show when we are using production system by making primary navigation RED and staging BLUE
-/// AUTHOR:   Joshua
-///---------------------------------------------------------------------------------------------------------------------------------------------------///
-/// CHANGES: 
-///   Version      Date           Author          Comments            
-///   0.0.0       Feb 2026        Joshua          Created based on proof of concept
-///   0.0.1       Mar 2026        Anna            Refactoring for ACE
-///   
-///---------------------------------------------------------------------------------------------------------------------------------------------------///
-/// To add a new features:
-///  
-///---------------------------------------------------------------------------------------------------------------------------------------------------///
 
-async function environmentHeaderColor(currentURL, environment) {
+/// ---------------------------------------------------------------------------
+/// TITLE:   QoL Admin Scripts - Header Colour
+/// PURPOSE: Visually distinguish environments (Production = Red, Staging = Blue)
+/// ---------------------------------------------------------------------------
+
+async function initEnvironmentHeaderColor(environment) {
   const header = document.getElementById("global-navigation");
-
   if (!header) {
     return null;
   }
 
   try {
-    // Get colors from storage (with defaults)
-    const colors = await chrome.storage.sync.get({ 
-      QoL_EnvironmentColour_Staging: "#1a6684", 
-      QoL_EnvironmentColour_Production: "#c90000"
-    });
+    const colors = await getEnvironmentColors();
+    const environmentColor = resolveEnvironmentColor(environment, colors);
 
-    const stagingColor =
-      colors.QoL_EnvironmentColour_Staging || "#1a6684";
-    const productionColor =
-      colors.QoL_EnvironmentColour_Production || "#c90000";
-
-    // Determine environment color
-    const environmentcolor =
-      environment === "STAGING"
-        ? stagingColor
-        : environment === "PRODUCTION"
-        ? productionColor
-        : null;
-
-    // Apply header color
-    if (environmentcolor) {
-      header.style.cssText += `background-color: ${environmentcolor} !important;`;
+    if (!environmentColor) {
+      return null;
     }
 
-    // Return it so MAIN.js can pass it to other scripts
-    return environmentcolor;
-
-  } catch (err) {
-    console.error("QoL Header Color - Failed to load colors:", err);
+    applyHeaderColor(header, environmentColor);
+    return environmentColor;
+  } catch (error) {
+    console.error("[QoL] Header color failed:", error);
     return null;
   }
+}
+
+/// ---------------- CONFIG ---------------- ///
+
+async function getEnvironmentColors() {
+  const DEFAULTS = {
+    QoL_EnvironmentColour_Staging: "#1a6684",
+    QoL_EnvironmentColour_Production: "#c90000"
+  };
+
+  const stored = await chrome.storage.sync.get(DEFAULTS);
+
+  return {
+    staging: stored.QoL_EnvironmentColour_Staging,
+    production: stored.QoL_EnvironmentColour_Production
+  };
+}
+
+/// ---------------- LOGIC ---------------- ///
+
+function resolveEnvironmentColor(environment, colors) {
+  switch (environment) {
+    case "STAGING":
+      return colors.staging;
+    case "PRODUCTION":
+      return colors.production;
+    default:
+      return null;
+  }
+}
+
+/// ---------------- DOM ---------------- ///
+
+function applyHeaderColor(headerElement, color) {
+  // Avoid nuking existing styles
+  headerElement.style.setProperty(
+    "background-color",
+    color,
+    "important"
+  );
 }

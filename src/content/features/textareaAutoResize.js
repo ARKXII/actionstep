@@ -143,7 +143,7 @@ function processDrilldownIframe(iframe2) {
 
       if (customSelect) {
         console.info("QoL: Found custom select in iframe!");
-        customSelect.style.height = "500px";
+        customSelect.classList.add("qol-iframe-textarea");
         foundElements = true;
       }
 
@@ -191,7 +191,7 @@ function setupDrilldownIframeObserver(iframeDoc, customSelect, customInput) {
           );
           if (newSelect && newSelect !== customSelect) {
             console.info("QoL: New custom select detected in iframe");
-            newSelect.style.height = "500px";
+            newSelect.classList.add("qol-iframe-textarea");
           }
 
           // Check for custom input

@@ -1,82 +1,82 @@
 "use strict";
-///---------------------------------------------------------------------------------------------------------------------------------------------------///
-/// TITLE:    QoL Admin Scripts - Workflow Extractor
-/// PURPOSE:  Improve Actionstep UI while editing listviews
-/// AUTHOR:   Joshua
-///--------------------------------------------------------------------------------------------------------------------------------------------------///
-/// CHANGES: 
-///   Version      Date           Author          Comments            
-///   0.0.0       Feb 2026        Joshua          Created based on proof of concept
-///   0.0.1       Mar 2026        Anna            Refactoring for ACE
+
+/// ---------------------------------------------------------------------------
+/// TITLE:   QoL Admin Scripts - Workflow Extractor
+/// PURPOSE: Extract workflow tree and present it as JSON / CSV
+/// AUTHOR:  Joshua
 ///
-///--------------------------------------------------------------------------------------------------------------------------------------------------///
-///   Extracts the workflow tree structure from the workflow editor and presents it in a readable JSON format, with an option to copy to clipboard.
-///--------------------------------------------------------------------------------------------------------------------------------------------------///
+/// CHANGES:
+/// Version  Date       Author  Comments
+/// 0.0.0    Feb 2026   Joshua Created based on proof of concept
+/// 0.0.1    Mar 2026   Anna    Refactoring for ACE
+/// ---------------------------------------------------------------------------
 
-function extractTreeToJSON(currentURL, environment, environmentcolor) {
-
-  // check this is the right page and get matter name and matter id - 
-  // https://ap-southeast-2.actionstepstaging.com/mym/asfw/workflowadmin/step-tree/index?action_type_id=XX
+function initWorkflowExtractor(environmentColor) {
+  // Ensure this is a workflow step tree page and extract matter ID
   const matterId = isWorkflowPAge();
   if (!matterId) {
     return false;
   }
 
-  //console log matter name and id
-  const matterName = document.querySelector(
-    ".as-breadcrumbs li:last-child b",
-  ).textContent;
+  const matterNameElement = document.querySelector(
+    ".as-breadcrumbs li:last-child b"
+  );
 
-  log(`Workflow Extractor - Matter ID: ${matterId}, Matter Name: ${matterName} - identified.`);
+  const matterName = matterNameElement
+    ? matterNameElement.textContent
+    : "";
 
-  // Find the tree container
+  log(
+    `Workflow Extractor - Matter ID: ${matterId}, Matter Name: ${matterName} - identified.`
+  );
+
   const treeContainer = document.querySelector(".js-tree-container");
   if (!treeContainer) {
     return false;
   }
 
-  //  navButtons();  // adding some extra nav buttons.
+  /// ---------------- TREE EXTRACTION ---------------- ///
 
-  // Recursive function to extract tree data
   function extractNode(liElement) {
     const anchor = liElement.querySelector("a.jstree-anchor");
     const idSpan = anchor ? anchor.querySelector("span[title]") : null;
-    const name = idSpan ? idSpan.textContent.trim() : "";
+
+    const nodeName = idSpan ? idSpan.textContent.trim() : "";
     const nodeId = liElement.id;
 
     const node = {
-      matterId: matterId,
-      matterName: matterName,
+      matterId,
+      matterName,
       id: nodeId,
-      name: name,
-
-      children: [],
+      name: nodeName,
+      children: []
     };
 
-    // Find child UL and process its LI children
-    const childUl = liElement.querySelector(":scope > ul");
-    if (childUl) {
-      const childLis = childUl.querySelectorAll(":scope > li");
-      childLis.forEach((childLi) => {
-        const childNode = extractNode(childLi);
-        if (childNode) {
-          node.children.push(childNode);
-        }
-      });
+    const childList = liElement.querySelector(":scope > ul");
+    if (!childList) {
+      return node;
     }
+
+    const childItems = childList.querySelectorAll(":scope > li");
+    childItems.forEach(childItem => {
+      const childNode = extractNode(childItem);
+      if (childNode) {
+        node.children.push(childNode);
+      }
+    });
 
     return node;
   }
 
-  // Start extraction from top-level LIs
-  const topLevelUls = treeContainer.querySelectorAll(
-    ":scope > ul.jstree-container-ul",
-  );
   const treeData = [];
 
-  topLevelUls.forEach((ul) => {
-    const topLevelLis = ul.querySelectorAll(":scope > li");
-    topLevelLis.forEach((li) => {
+  const topLevelLists = treeContainer.querySelectorAll(
+    ":scope > ul.jstree-container-ul"
+  );
+
+  topLevelLists.forEach(ul => {
+    const topLevelItems = ul.querySelectorAll(":scope > li");
+    topLevelItems.forEach(li => {
       const node = extractNode(li);
       if (node) {
         treeData.push(node);
@@ -84,175 +84,171 @@ function extractTreeToJSON(currentURL, environment, environmentcolor) {
     });
   });
 
-  // Format JSON with nice indentation
   const jsonOutput = JSON.stringify(treeData, null, 2);
 
-  //console.log("qolScript: Tree Data:", treeData);
-  //console.log("qolScript: JSON Output:", jsonOutput);
+  /// ---------------- UI CONTAINER ---------------- ///
 
-  // Create container for the JSON display and copy button
+  const container = document.createElement("div");
+  container.id = "tree-json-container";
+  container.classList.add("qol-tree-json-container");
 
-      const container = document.createElement("DIV");
-      container.id = "tree-json-container";
-      container.innerHTML = `
-    <div style="border: 1px solid ${bordergreyColor}; padding: 10px; margin-top: 10px; background: #f9f9f9; border-radius: 4px;">
-      <div style="margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
-        <strong style="font-size: 14px;">Workflow Structure</strong>
-        <div>
-          <span id="json-format-indicator" style="font-size: 12px; color: ${darkgreyColor}; margin-right: 8px;">Format: JSON</span>
-          <button id="copy-json-btn" style="padding: 4px 10px; background: ${environmentcolor}; color: white; border: none; border-radius: 3px; cursor: pointer; font-size: 13px;">
-            Copy JSON
-          </button>
-        </div>
-      </div><textarea id="tree-json-textarea" style="width:100%;height:500px;padding:8px;border:1px solid #ddd;font-family:Arial;font-size:14px" readonly>Matter ID: ${jsonOutput}</textarea>
+  container.innerHTML = `
+    <div class="qol-tree-json-header">
+      <strong>Workflow Structure</strong>
+      <div>
+        <span id="json-format-indicator" class="qol-format-indicator">Format: JSON</span>
+        <button id="copy-json-btn" class="qol-tree-json-button">Copy JSON</button>
+      </div>
+    </div>
+
+    <textarea id="tree-json-textarea" class="qol-tree-json-textarea" readonly>${jsonOutput}</textarea>
+  `;
+
+  /// ---------------- COPY HANDLER ---------------- ///
+
+  setTimeout(() => {
+    const copyButton = document.getElementById("copy-json-btn");
+    const textarea = document.getElementById("tree-json-textarea");
+
+    if (!copyButton || !textarea) {
+      return;
+    }
+
+    copyButton.addEventListener("click", function () {
+      navigator.clipboard
+        .writeText(textarea.value)
+        .then(() => {
+          const originalText = copyButton.textContent;
+
+          copyButton.textContent = "Copied!";
+          copyButton.classList.add("qol-tree-json-success");
+
+          setTimeout(() => {
+            copyButton.textContent = originalText;
+            copyButton.classList.remove("qol-tree-json-success");
+          }, 1500);
+
+          ExtensionUtils.showToast("JSON copied to clipboard!");
+        })
+        .catch(err => {
+          console.error("Failed to copy text:", err);
+          ExtensionUtils.showToast("Failed to copy JSON to clipboard.");
+        });
+    });
+  }, 100);
+
+  /// ---------------- DOM INSERTION ---------------- ///
+
+  const insertTarget =
+    document.querySelector(".as-subheader") ||
+    document.querySelector(".js-tree-container") ||
+    document.querySelector(".jstree");
+
+  const existingContainer = document.getElementById("tree-json-container");
+
+  if (insertTarget) {
+    if (existingContainer) {
+      existingContainer.replaceWith(container);
+    } else {
+      insertTarget.parentNode.insertBefore(container, insertTarget.nextSibling);
+    }
+  } else {
+    document.body.appendChild(container);
+  }
+
+  /// ---------------- CSV TOGGLE ---------------- ///
+
+  const csvOption = document.createElement("div");
+  csvOption.classList.add("qol-csv-toggle");
+
+  csvOption.innerHTML = `
+    <div class="qol-csv-row">
+      <span id="csv-span" class="qol-csv-label">Need CSV instead?</span>
+      <button id="show-tree-csv" class="qol-show-csv-button">Show CSV Version</button>
     </div>
   `;
 
-      // Add event listener for copy button
-      setTimeout(() => {
-        const copyBtn = document.getElementById("copy-json-btn");
-        const textarea = document.getElementById("tree-json-textarea");
+  container.querySelector("div > div:first-child").appendChild(csvOption);
 
-        if (copyBtn && textarea) {
-          copyBtn.addEventListener("click", function () {
-            // document.execCommand("copy"); ---Deprecated copy command
-            const copyText = textarea.value;
-            navigator.clipboard
-              .writeText(copyText)
-              .then(() => {
-                // Visual feedback
-                const originalText = this.textContent;
-                this.textContent = "Copied!";
-                this.style.background = greenColor;
+  setTimeout(() => {
+    const csvButton = document.getElementById("show-tree-csv");
+    const csvLabel = document.getElementById("csv-span");
+    const formatIndicator = document.getElementById("json-format-indicator");
+    const textarea = document.getElementById("tree-json-textarea");
 
-                setTimeout(() => {
-                  this.textContent = originalText;
-                  this.style.background = environmentcolor;
-                }, 1500);
+    if (!csvButton || !textarea) {
+      return;
+    }
 
-                ExtensionUtils.showToast("JSON copied to clipboard!");
-              })
-              .catch((err) => {
-                console.error("Failed to copy text: ", err);
-                ExtensionUtils.showToast("Failed to copy JSON to clipboard.");
-              });
+    let showingJSON = true;
+
+    csvButton.addEventListener("click", function () {
+      if (showingJSON) {
+        const flatNodes = [];
+
+        function flattenNode(node, parentPath = []) {
+          const currentPath = [...parentPath, node.name];
+
+          flatNodes.push({
+            matterId,
+            matterName,
+            id: node.id,
+            name: node.name,
+            level: currentPath.length,
+            path: currentPath.join(" > ")
           });
-        }
-      }, 100);
 
-      // Find a good place to insert the container
-      const insertTarget =
-        document.querySelector(".as-subheader") ||
-        document.querySelector(".js-tree-container") ||
-        document.querySelector(".jstree");
-
-      if (insertTarget) {
-        // Check if we already added the container
-        const existingContainer = document.getElementById(
-          "tree-json-container",
-        );
-        if (existingContainer) {
-          existingContainer.replaceWith(container);
-        } else {
-          insertTarget.parentNode.insertBefore(
-            container,
-            insertTarget.nextSibling,
+          node.children.forEach(child =>
+            flattenNode(child, currentPath)
           );
         }
+
+        treeData.forEach(root => flattenNode(root));
+
+        const csvFields = [
+          "matterId",
+          "matterName",
+          "id",
+          "name",
+          "level",
+          "path"
+        ];
+
+        const csvContent = [
+          csvFields.join(","),
+          ...flatNodes.map(node =>
+            csvFields
+              .map(field => {
+                let value = node[field] || "";
+                if (field === "path") {
+                  value = `"${value.replace(/"/g, '""')}"`;
+                }
+                return value;
+              })
+              .join(",")
+          )
+        ].join("\n");
+
+        textarea.value = csvContent;
+
+        document.getElementById("copy-json-btn").textContent = "Copy CSV";
+        formatIndicator.textContent = "Format: CSV";
+        csvButton.textContent = "Show JSON Version";
+        csvLabel.textContent = "Need JSON instead?";
+
+        showingJSON = false;
       } else {
-        document.body.appendChild(container);
+        textarea.value = jsonOutput;
+
+        document.getElementById("copy-json-btn").textContent = "Copy JSON";
+        formatIndicator.textContent = "Format: JSON";
+        csvButton.textContent = "Show CSV Version";
+        csvLabel.textContent = "Need CSV instead?";
+
+        showingJSON = true;
       }
-
-      // Offer CSV format if needed
-      const csvOption = document.createElement("DIV");
-      csvOption.style.marginTop = "5px";
-      csvOption.innerHTML = `
-    <div style="display: flex; gap: 8px; align-items: center;">
-      <span id="csv-span" style="font-size: 12px; color: ${darkgreyColor};">Need CSV instead?</span>
-      <button id="show-tree-csv" style="padding: 2px 8px; background: ${offwhiteColor}; border: 1px solid ${bordergreyColor}; border-radius: 3px; cursor: pointer; font-size: 12px;">
-        Show CSV Version
-      </button>
-    </div>
-  `;
-
-      container.querySelector("div > div:first-child").appendChild(csvOption);
-
-      // Add CSV toggle functionality
-      setTimeout(() => {
-        const csvBtn = document.getElementById("show-tree-csv");
-        const csvSpan = document.getElementById("csv-span");
-        const indicator = document.getElementById("json-format-indicator");
-        let showingJSON = true;
-
-        if (csvBtn) {
-          csvBtn.addEventListener("click", function () {
-            const textarea = document.getElementById("tree-json-textarea");
-            if (showingJSON) {
-              // Generate CSV format (flat structure)
-              const flatNodes = [];
-
-              function flattenNode(node, parentPath = []) {
-                const currentPath = [...parentPath, node.name];
-                flatNodes.push({
-                  matterId: matterId, //from outer scope
-                  matterName: matterName, //from outer scope
-                  id: node.id,
-                  name: node.name,
-                  level: currentPath.length,
-                  path: currentPath.join(" > "),
-
-                });
-
-                node.children.forEach((child) =>
-                  flattenNode(child, currentPath),
-                );
-              }
-
-              treeData.forEach((root) => flattenNode(root));
-
-              // Create CSV
-              const csvFields = [
-                "matterId",
-                "matterName",
-                "id",
-                "name",
-                "level",
-                "path",
-              ];
-              const csvContent = [
-                csvFields.join("|"),
-                ...flatNodes.map((node) =>
-                  csvFields
-                    .map((field) => {
-                      let value = node[field] || "";
-                      if (field === "path") {
-                        value = '"' + value.replace(/"/g, '""') + '"';
-                      }
-                      return value;
-                    })
-                    .join("|"),
-                ),
-              ].join("\n");
-
-              textarea.value = `${csvContent}`;
-              document.getElementById("copy-json-btn").innerHTML = "Copy CSV";
-              indicator.textContent = "Format: CSV";
-              this.textContent = "Show JSON Version";
-              csvSpan.innerHTML = "Need JSON instead?";
-              showingJSON = false;
-            } else {
-              textarea.value = `${jsonOutput}`;
-              document.getElementById("copy-json-btn").innerHTML = "Copy JSON";
-              indicator.textContent = "Format: JSON";
-              this.textContent = "Show CSV Version";
-              csvSpan.innerHTML = "Need CSV instead?";
-              showingJSON = true;
-            }
-          });
-        }
-      }, 150);
-    
-
+    });
+  }, 150);
 
   return treeData;
 }

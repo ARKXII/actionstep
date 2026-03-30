@@ -4,22 +4,38 @@
   "short_name": "AS Helper",
   "version": "0.0.1",
   "version_name": "LegalStream Technology",
-  "description": "Update ActionStep UI with Quality of Life improvements.",
+  "description": "Enhances the Actionstep UI with Quality of Life improvements.",
   "author": "Ian Smith",
   "homepage_url": "https://www.legalstream.com.au/",
+
   "icons": {
     "16": "assets/images/legalstream.png",
     "32": "assets/images/legalstream.png",
     "48": "assets/images/legalstream.png",
     "128": "assets/images/legalstream.png"
   },
+
   "permissions": [
     "storage"
   ],
+
   "host_permissions": [
     "https://*.actionstepstaging.com/*",
     "https://*.actionstep.com/*"
   ],
+
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/components/toast/toast.css"
+      ],
+      "matches": [
+        "https://*.actionstepstaging.com/*",
+        "https://*.actionstep.com/*"
+      ]
+    }
+  ],
+
   "action": {
     "default_title": "LegalStream Technology Actionstep Helper",
     "default_popup": "src/popup/popup.html",
@@ -30,24 +46,36 @@
       "128": "assets/images/legalstream.png"
     }
   },
+
   "content_scripts": [
     {
       "matches": [
         "https://*.actionstepstaging.com/*",
         "https://*.actionstep.com/*"
       ],
-      "run_at": "document_idle",
-      "all_frames": true,
+      "css": [
+        "src/styles/content.css"
+      ],
       "js": [
         "src/content/features/adminNavButtons.js",
         "src/content/features/headerColor.js",
+        "src/content/features/feeOverrideExporter.js",
+        "src/content/features/integrationMessageEnhancer.js",
+        "src/content/features/listViewEnhancer.js",
+        "src/content/features/mergeFieldEditorEnhancer.js",
+        "src/content/features/pexaDeeplink.js",
+        "src/content/features/workflowExtractor.js",
         "src/content/main.js"
-      ]
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
     }
   ],
+
   "background": {
     "service_worker": "src/background/service-worker.js",
     "type": "module"
   },
+
   "minimum_chrome_version": "104"
 }
