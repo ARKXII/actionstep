@@ -28,12 +28,6 @@ let environmentcolor = null;
 
 const environment = checkEnvironment(currentURL);
 
-let darkgreyColor = "#666";
-let bordergreyColor = "#ccc";
-let offwhiteColor = "#f0f0f0";
-let whiteColor = "#ffffff";
-let greenColor = "#4CAF50";
-
 const featuresToCheck = [
   "QoL_EnvironmentColour",
   "QoL_AdminNavButtons",
@@ -105,7 +99,7 @@ function isWorkflowPAge() {
 chrome.storage.sync.get({ QoL_Features: [] }, async function (resultObj) {
   const features = resultObj.QoL_Features;
 
-  const Extension = isFeatureEnabledSync(features, "EXTENSIONENABLED");
+  const Extension = isFeatureEnabledSync(features, "EXTENSION ENABLED");
 
   if (!Extension) {
     log(`QoL Admin MAIN - Extension is disabled`);

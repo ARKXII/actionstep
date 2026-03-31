@@ -6,17 +6,17 @@
 
 const DEFAULT_FEATURES = [
   {
-    qolname: "EXTENSIONENABLED",
+    qolname: "EXTENSION ENABLED",
     featureSet: "Core",
     enabled: true,
     pagename: "Actionstep (All Pages)",
-    comment: "Master toggle for all extension features."
-  }
+    comment: "Master toggle for all extension features.",
+  },
 ];
 
 const DEFAULT_COLORS = {
   QoL_EnvironmentColour_Production: "#c90000",
-  QoL_EnvironmentColour_Staging: "#1a846d"
+  QoL_EnvironmentColour_Staging: "#1a846d",
 };
 
 /* -------------------------------------------------------------------------- */
@@ -32,7 +32,7 @@ async function init() {
   await initializeFeatures();
   await initializeColors();
 
-  const isEnabled = await getFeatureState("EXTENSIONENABLED");
+  const isEnabled = await getFeatureState("EXTENSION ENABLED");
   setBadgeText(isEnabled);
 }
 
@@ -43,8 +43,10 @@ async function init() {
 async function initializeFeatures() {
   const { QoL_Features = [] } = await chrome.storage.sync.get("QoL_Features");
 
-  const merged = DEFAULT_FEATURES.map(defaultFeature => {
-    const existing = QoL_Features.find(f => f.qolname === defaultFeature.qolname);
+  const merged = DEFAULT_FEATURES.map((defaultFeature) => {
+    const existing = QoL_Features.find(
+      (f) => f.qolname === defaultFeature.qolname,
+    );
     return existing
       ? { ...defaultFeature, enabled: existing.enabled }
       : defaultFeature;
@@ -57,11 +59,11 @@ async function initializeFeatures() {
 async function initializeColors() {
   const stored = await chrome.storage.sync.get(Object.keys(DEFAULT_COLORS));
 
-  const missing = Object.keys(DEFAULT_COLORS).filter(key => !(key in stored));
+  const missing = Object.keys(DEFAULT_COLORS).filter((key) => !(key in stored));
 
   if (missing.length > 0) {
     const toSet = {};
-    missing.forEach(key => (toSet[key] = DEFAULT_COLORS[key]));
+    missing.forEach((key) => (toSet[key] = DEFAULT_COLORS[key]));
     await chrome.storage.sync.set(toSet);
   }
 
@@ -78,7 +80,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (changes.QoL_Features) {
     handleFeatureListChange(
       changes.QoL_Features.oldValue || [],
-      changes.QoL_Features.newValue || []
+      changes.QoL_Features.newValue || [],
     );
   }
 
@@ -95,8 +97,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
 /* -------------------------------------------------------------------------- */
 
 function handleFeatureListChange(oldList, newList) {
-  newList.forEach(newFeat => {
-    const oldFeat = oldList.find(f => f.qolname === newFeat.qolname);
+  newList.forEach((newFeat) => {
+    const oldFeat = oldList.find((f) => f.qolname === newFeat.qolname);
 
     if (!oldFeat || oldFeat.enabled !== newFeat.enabled) {
       onFeatureToggle(newFeat.qolname, newFeat.enabled);
@@ -107,7 +109,7 @@ function handleFeatureListChange(oldList, newList) {
 function onFeatureToggle(name, enabled) {
   console.info(`[QoL] ${name} → ${enabled ? "ON" : "OFF"}`);
 
-  if (name === "EXTENSIONENABLED") {
+  if (name === "EXTENSION ENABLED") {
     setBadgeText(enabled);
   }
 
@@ -130,12 +132,12 @@ function handleColorChange() {
 
 async function getFeatureState(name) {
   const { QoL_Features = [] } = await chrome.storage.sync.get("QoL_Features");
-  const feature = QoL_Features.find(f => f.qolname === name);
+  const feature = QoL_Features.find((f) => f.qolname === name);
   return feature ? feature.enabled : true;
 }
 
 function setBadgeText(enabled) {
   chrome.action.setBadgeText({
-    text: enabled ? "ON" : "OFF"
+    text: enabled ? "ON" : "OFF",
   });
 }

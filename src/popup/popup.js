@@ -17,7 +17,7 @@
 
 let qolFeatures = [];
 
-setBadgeText(isExtensionEnabled('EXTENSIONENABLED')); // Call setBadgeText with the result of isExtensionEnabled
+setBadgeText(isEXTENSIONENABLED('EXTENSION ENABLED')); // Call setBadgeText with the result of isEXTENSIONENABLED
 
 // Get the manifest object
 const manifest = chrome.runtime.getManifest();
@@ -72,7 +72,7 @@ function setBadgeText(enabled) {
 
 
 /// Function to check if a single feature is enabled
-async function isExtensionEnabled(featureName) {
+async function isEXTENSIONENABLED(featureName) {
     const result = await chrome.storage.sync.get([featureName]);
     console.log('Value currently is ' + result[featureName]);
     // Returns true unless explicitly set to false
