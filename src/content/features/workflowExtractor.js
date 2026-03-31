@@ -19,15 +19,13 @@ function initWorkflowExtractor(environmentColor) {
   }
 
   const matterNameElement = document.querySelector(
-    ".as-breadcrumbs li:last-child b"
+    ".as-breadcrumbs li:last-child b",
   );
 
-  const matterName = matterNameElement
-    ? matterNameElement.textContent
-    : "";
+  const matterName = matterNameElement ? matterNameElement.textContent : "";
 
   log(
-    `Workflow Extractor - Matter ID: ${matterId}, Matter Name: ${matterName} - identified.`
+    `Workflow Extractor - Matter ID: ${matterId}, Matter Name: ${matterName} - identified.`,
   );
 
   const treeContainer = document.querySelector(".js-tree-container");
@@ -49,7 +47,7 @@ function initWorkflowExtractor(environmentColor) {
       matterName,
       id: nodeId,
       name: nodeName,
-      children: []
+      children: [],
     };
 
     const childList = liElement.querySelector(":scope > ul");
@@ -58,7 +56,7 @@ function initWorkflowExtractor(environmentColor) {
     }
 
     const childItems = childList.querySelectorAll(":scope > li");
-    childItems.forEach(childItem => {
+    childItems.forEach((childItem) => {
       const childNode = extractNode(childItem);
       if (childNode) {
         node.children.push(childNode);
@@ -71,12 +69,12 @@ function initWorkflowExtractor(environmentColor) {
   const treeData = [];
 
   const topLevelLists = treeContainer.querySelectorAll(
-    ":scope > ul.jstree-container-ul"
+    ":scope > ul.jstree-container-ul",
   );
 
-  topLevelLists.forEach(ul => {
+  topLevelLists.forEach((ul) => {
     const topLevelItems = ul.querySelectorAll(":scope > li");
-    topLevelItems.forEach(li => {
+    topLevelItems.forEach((li) => {
       const node = extractNode(li);
       if (node) {
         treeData.push(node);
@@ -95,13 +93,19 @@ function initWorkflowExtractor(environmentColor) {
   container.innerHTML = `
     <div class="qol-tree-json-header">
       <strong>Workflow Structure</strong>
-      <div>
+      <div class="qol-header-actions">
         <span id="json-format-indicator" class="qol-format-indicator">Format: JSON</span>
         <button id="copy-json-btn" class="qol-tree-json-button">Copy JSON</button>
       </div>
     </div>
 
     <textarea id="tree-json-textarea" class="qol-tree-json-textarea" readonly>${jsonOutput}</textarea>
+    <div class="qol-csv-footer">
+      <div class="qol-csv-row">
+        <span id="csv-span" class="qol-csv-label">Need CSV instead?</span>
+        <button id="show-tree-csv" class="qol-show-csv-button">Show CSV Version</button>
+      </div>
+    </div>
   `;
 
   /// ---------------- COPY HANDLER ---------------- ///
@@ -115,6 +119,10 @@ function initWorkflowExtractor(environmentColor) {
     }
 
     copyButton.addEventListener("click", function () {
+      // Prevent repeated rapid clicks
+      copyButton.disabled = true;
+      copyButton.ariaDisabled = "true";
+
       navigator.clipboard
         .writeText(textarea.value)
         .then(() => {
@@ -126,11 +134,11 @@ function initWorkflowExtractor(environmentColor) {
           setTimeout(() => {
             copyButton.textContent = originalText;
             copyButton.classList.remove("qol-tree-json-success");
+            copyButton.disabled = false;
+            copyButton.ariaDisabled = "false";
           }, 1500);
-
-          ExtensionUtils.showToast("JSON copied to clipboard!");
         })
-        .catch(err => {
+        .catch((err) => {
           console.error("Failed to copy text:", err);
           ExtensionUtils.showToast("Failed to copy JSON to clipboard.");
         });
@@ -158,18 +166,6 @@ function initWorkflowExtractor(environmentColor) {
 
   /// ---------------- CSV TOGGLE ---------------- ///
 
-  const csvOption = document.createElement("div");
-  csvOption.classList.add("qol-csv-toggle");
-
-  csvOption.innerHTML = `
-    <div class="qol-csv-row">
-      <span id="csv-span" class="qol-csv-label">Need CSV instead?</span>
-      <button id="show-tree-csv" class="qol-show-csv-button">Show CSV Version</button>
-    </div>
-  `;
-
-  container.querySelector("div > div:first-child").appendChild(csvOption);
-
   setTimeout(() => {
     const csvButton = document.getElementById("show-tree-csv");
     const csvLabel = document.getElementById("csv-span");
@@ -195,15 +191,13 @@ function initWorkflowExtractor(environmentColor) {
             id: node.id,
             name: node.name,
             level: currentPath.length,
-            path: currentPath.join(" > ")
+            path: currentPath.join(" > "),
           });
 
-          node.children.forEach(child =>
-            flattenNode(child, currentPath)
-          );
+          node.children.forEach((child) => flattenNode(child, currentPath));
         }
 
-        treeData.forEach(root => flattenNode(root));
+        treeData.forEach((root) => flattenNode(root));
 
         const csvFields = [
           "matterId",
@@ -211,22 +205,22 @@ function initWorkflowExtractor(environmentColor) {
           "id",
           "name",
           "level",
-          "path"
+          "path",
         ];
 
         const csvContent = [
           csvFields.join(","),
-          ...flatNodes.map(node =>
+          ...flatNodes.map((node) =>
             csvFields
-              .map(field => {
+              .map((field) => {
                 let value = node[field] || "";
                 if (field === "path") {
                   value = `"${value.replace(/"/g, '""')}"`;
                 }
                 return value;
               })
-              .join(",")
-          )
+              .join(","),
+          ),
         ].join("\n");
 
         textarea.value = csvContent;

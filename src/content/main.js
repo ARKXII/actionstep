@@ -117,6 +117,9 @@ chrome.storage.sync.get({ QoL_Features: [] }, async function (resultObj) {
 
   // --- Run features ---
   environmentcolor = await initEnvironmentHeaderColor?.(environment); // FIX: get environment color FIRST
+  console.log('QoL MAIN - Environment color:', environmentcolor); 
+
+  document.documentElement.style.setProperty("--background-color", environmentcolor);
 
   result = initAdminNavButtons(currentURL, environment);
   if (result) log(result);

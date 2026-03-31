@@ -100,6 +100,12 @@
   align-items: center;
 }
 
+.qol-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .qol-tree-json-button,
 .qol-show-csv-button {
   padding: 4px 10px;
@@ -108,10 +114,12 @@
   border-radius: 3px;
   cursor: pointer;
   font-size: 13px;
+  background: var(--background-color);
 }
 
+-- this should be set via JS to match the current header color for better theming support
 .qol-tree-json-button {
-  background: #007bcc;
+  background: var(--background-color);
 }
 
 .qol-tree-json-success {
@@ -138,8 +146,15 @@
   margin-top: 5px;
 }
 
+.qol-csv-footer {
+  margin-top: 8px;
+  border-top: 1px solid #ddd;
+  padding-top: 8px;
+}
+
 .qol-csv-row {
   display: flex;
+  justify-content: flex-end;
   gap: 8px;
   align-items: center;
 }
