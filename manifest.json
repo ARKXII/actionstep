@@ -65,6 +65,8 @@
         "src/content/features/mergeFieldEditorEnhancer.js",
         "src/content/features/pexaDeeplink.js",
         "src/content/features/workflowExtractor.js",
+        "src/content/features/createNewField.js",
+        "src/content/features/addSpaceDataCollection.js",
         "src/content/main.js"
       ],
       "run_at": "document_idle",

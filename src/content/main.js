@@ -29,15 +29,16 @@ let environmentcolor = null;
 const environment = checkEnvironment(currentURL);
 
 const featuresToCheck = [
-  "QoL_EnvironmentColour",
-  "QoL_AdminNavButtons",
-  "QoL_ClientFees",
-  "QoL_Listviews",
-  "QoL_MergeFields",
-  "QoL_getIDs",
-  "QoL_IntegrationMessages",
-  "QoL_workflowExtract",
-  "QoL_PexaLink",
+    "QoL_EnvironmentColour",
+    "QoL_AdminNavButtons",
+    "QoL_ClientFees",
+    "QoL_Listviews",
+    "QoL_MergeFields",
+    "QoL_getIDs",
+    "QoL_IntegrationMessages",
+    "QoL_workflowExtract",
+    "QoL_PexaLink",
+    "QoL_StickySidebar"
 ];
 
 /// ---------------- HELPERS ---------------- ///
@@ -96,7 +97,9 @@ function isWorkflowPAge() {
 
 /// ---------------- MAIN EXECUTION ---------------- ///
 
-chrome.storage.sync.get({ QoL_Features: [] }, async function (resultObj) {
+chrome.storage.sync.get({
+    "QoL_Features": []
+}, async function (resultObj) {
   const features = resultObj.QoL_Features;
 
   const Extension = isFeatureEnabledSync(features, "EXTENSION ENABLED");
@@ -130,9 +133,15 @@ chrome.storage.sync.get({ QoL_Features: [] }, async function (resultObj) {
   result = initIntegrationMessageEnhancer?.();
   if (result) log(result);
 
+  result = stickySideBar?.();
+  if (result) log(result);
+
   result = initWorkflowExtractor?.(environmentcolor);
   if (result) log(result);
 
   result = initPexaLineItemsDeeplink?.(currentURL, environment);
+  if (result) log(result);
+
+  result = initAddShiftButtonsToAll?.();
   if (result) log(result);
 });
