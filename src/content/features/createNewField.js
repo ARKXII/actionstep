@@ -1,7 +1,6 @@
 "use strict";
 
 function stickySideBar() {
-    debugger;
   const sidebar = document.querySelector(".as-col--sidebar");
   const titleBar = document.getElementById("global-title-bar");
   const createNewFieldBtn = [...document.querySelectorAll("a.as-button--primary")]

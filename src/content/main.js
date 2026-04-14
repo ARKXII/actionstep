@@ -141,7 +141,4 @@ chrome.storage.sync.get({
 
   result = initPexaLineItemsDeeplink?.(currentURL, environment);
   if (result) log(result);
-
-  result = initAddShiftButtonsToAll?.();
-  if (result) log(result);
 });
